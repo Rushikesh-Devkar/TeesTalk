@@ -1,0 +1,34 @@
+import { Schema, model } from 'mongoose';
+const opts = { timestamps: true };
+const req = { type: String, required: true, trim: true };
+const id = (ref: string) => ({ type: Schema.Types.ObjectId, ref, required: true });
+const paise = { type: Number, required: true, min: 0 };
+
+const user = new Schema({
+  name: req, email: { ...req, unique: true, lowercase: true }, phone: String,
+  passwordHash: { ...req, select: false }, isBlocked: { type: Boolean, default: false },
+}, opts);
+export const User = model('User', user);
+
+export const AdminUser = model('AdminUser', new Schema({
+  name: req, email: { ...req, unique: true, lowercase: true }, passwordHash: { ...req, select: false },
+}, opts));
+
+export const Category = model('Category', new Schema({
+  name: req, slug: { ...req, unique: true }, image: String, isVisible: { type: Boolean, default: true },
+}, opts));
+
+const product = new Schema({
+  name: req, slug: { ...req, unique: true }, category: { ...id('Category'), index: true },
+  description: req, material: String, care: String, fit: { type: String, enum: ['regular', 'oversized'] },
+  images: [String], minPrice: { type: Number, default: 0 }, soldCount: { type: Number, default: 0 },
+  isFeatured: Boolean, isBestseller: Boolean, isPublished: { type: Boolean, default: false },
+}, opts);
+export const Product = model('Product', product);
+
+const variant = new Schema({
+  product: id('Product'), sku: { ...req, unique: true }, size: req, color: req,
+  price: paise, salePrice: { type: Number, min: 0 }, stock: { ...paise },
+}, opts);
+variant.index({ product: 1, size: 1, color: 1 }, { unique: true });
+export const ProductVariant = model('ProductVariant', variant);

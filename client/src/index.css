@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base { body { @apply bg-[#FAF7F2]; } }
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 py-10; }
+  .card { @apply rounded-2xl border border-black/5 bg-white p-5 shadow-sm; }
+  .title { @apply mb-4 font-display text-3xl; }
+  .field { @apply w-full rounded-lg border border-neutral-300 bg-white p-3; }
+  .btn { @apply inline-block rounded-full bg-black px-7 py-3 font-medium text-white transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50; }
+  input, select { @apply rounded-lg bg-white; }
+  .admin form { @apply rounded-2xl bg-white p-5 shadow-sm; }
+  .admin h2 { @apply mt-10; }
+}
+
+.watermark { position: absolute; inset: 0; pointer-events: none; }
+.watermark::before { content: ""; position: sticky; top: 15vh; display: block; height: 70vh; background: url('/logo.jpeg') center / contain no-repeat; opacity: 0.09; mix-blend-mode: multiply; }
+.admin-shell .card { background-color: rgb(255 255 255 / 0.82); transition: transform 0.2s, box-shadow 0.2s; }
+.admin-shell .grid > .card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgb(0 0 0 / 0.1); }
+.page-in { animation: page-in 0.45s ease-out backwards; }
+.logo-float { animation: logo-float 3s ease-in-out infinite; }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes logo-float { 50% { transform: translateY(-4px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .page-in, .logo-float { animation: none; } }
