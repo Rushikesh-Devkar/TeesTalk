@@ -4,6 +4,13 @@ import { Category, Grid, Note, Product, useApi } from '../lib';
 
 type Item = Product & { isFeatured?: boolean; isBestseller?: boolean };
 
+const categoryImages: Record<string, string> = {
+  't-shirts': '/categories/t-shirts.svg',
+  'plain-t-shirt': '/categories/plain-t-shirt.svg',
+  shirts: '/categories/collared-shirt.svg',
+  tshirt: '/categories/collared-shirt.svg',
+};
+
 export default function Home() {
   const cats = useApi<Category[]>('/categories');
   const { data, error } = useApi<{ items: Item[] }>('/products');
@@ -24,9 +31,14 @@ export default function Home() {
         </div>
       </section>
       <section className="wrap">
-        <h2 className="title">Shop by category</h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {cats.data?.map((c) => <Link key={c._id} to={`/shop?category=${c.slug}`} className="flex h-32 items-end rounded-2xl bg-gradient-to-br from-beige to-sand p-4 font-display text-2xl transition hover:-translate-y-1 hover:shadow-xl">{c.name}</Link>)}
+        <h2 className="title text-center">Shop by category</h2>
+        <div className="flex flex-wrap justify-center gap-4">
+          {cats.data?.map((c) => <Link key={c._id} to={`/shop?category=${c.slug}`} className="w-[calc(50%-0.5rem)] transition hover:-translate-y-1 hover:shadow-xl md:w-[calc(25%-0.75rem)]">
+            <div className="aspect-square overflow-hidden rounded-2xl bg-beige">
+              <img src={c.image || categoryImages[c.slug] || '/categories/t-shirts.svg'} alt={c.name} loading="lazy" className="h-full w-full object-contain p-3" />
+            </div>
+            <p className="mt-2 text-center font-display text-xl">{c.name}</p>
+          </Link>)}
         </div>
       </section>
       {!data && <Note text={error ?? 'Loading…'} />}

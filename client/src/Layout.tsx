@@ -24,7 +24,7 @@ export function Header({ user }: { user: User | null }) {
   const links = [['/', 'Home'], ['/shop', 'Shop'], ['/wishlist', 'Wishlist'], ['/orders', 'Orders'], ['/account', user ? 'Account' : 'Log in']];
   return (
     <>
-      <p className="bg-black py-2 text-center text-xs uppercase tracking-widest text-white">Cash on Delivery available · Made for you in India</p>
+      <p className="bg-black py-2 text-center text-xs uppercase tracking-widest text-white">Wear your vibe · Made for you in India</p>
       <header className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
           <Link to="/" className="flex items-center gap-2"><img src="/logo.jpeg" alt="TeesTalk" className="h-14 w-14" /><span className="font-display text-2xl">TeesTalk</span></Link>
@@ -56,7 +56,7 @@ export function Footer() {
   return (
     <footer className="mt-12 bg-black text-sm text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
-        <div><p className="font-display text-3xl">TeesTalk</p><p className="text-neutral-400">Be bold be you.</p></div>
+        <div><img src="/logo.jpeg" alt="TeesTalk" className="mb-3 h-20 w-20 rounded-full object-cover" /><p className="font-display text-3xl">TeesTalk</p><p className="text-neutral-400">Be bold be you.</p></div>
         {column('Shop', [['/shop', 'All products'], ['/wishlist', 'Wishlist'], ['/cart', 'Cart']])}
         {column('Help', [['/about', 'About us'], ['/faq', 'FAQ'], ['/orders', 'Track your order']])}
       </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-export type Category = { _id: string; name: string; slug: string };
+export type Category = { _id: string; name: string; slug: string; image?: string };
 export type Product = { _id: string; name: string; slug: string; minPrice: number; images: string[]; description: string; material?: string; fit?: string };
 export type Variant = { _id: string; size: string; color: string; price: number; salePrice?: number; stock: number };
 export type User = { id: string; name: string; email: string };
