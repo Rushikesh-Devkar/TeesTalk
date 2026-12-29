@@ -23,3 +23,14 @@
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes logo-float { 50% { transform: translateY(-4px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .page-in, .logo-float { animation: none; } }
+
+/* The supplied artwork is the complete category section; these links sit over its three cards. */
+.category-showcase { background: #faf7f2; }
+.category-artwork { position: relative; width: 100%; max-width: 1849px; margin: 0 auto; line-height: 0; }
+.category-artwork > img { display: block; width: 100%; height: auto; }
+.category-artwork-links { position: absolute; inset: 0; }
+.category-artwork-link { position: absolute; top: 32.2%; bottom: 5%; width: 30.5%; border-radius: 24px; }
+.category-artwork-link-1 { left: 2.8%; }
+.category-artwork-link-2 { left: 34.9%; }
+.category-artwork-link-3 { left: 67%; }
+.category-artwork-link:focus-visible { outline: 3px solid #d49c5a; outline-offset: -5px; }
