@@ -32,3 +32,10 @@ const variant = new Schema({
 }, opts);
 variant.index({ product: 1, size: 1, color: 1 }, { unique: true });
 export const ProductVariant = model('ProductVariant', variant);
+
+const homeSlide = new Schema({ image: { type: String, default: '' }, link: { type: String, default: '' } }, { _id: false });
+export const HomeSettings = model('HomeSettings', new Schema({
+  key: { type: String, default: 'homepage', unique: true, immutable: true },
+  heroImage: { type: String, default: '' }, heroLink: { type: String, default: '' },
+  slides: { type: [homeSlide], default: () => Array.from({ length: 4 }, () => ({ image: '', link: '' })) },
+}, opts));

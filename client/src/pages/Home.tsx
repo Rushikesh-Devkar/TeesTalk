@@ -3,10 +3,12 @@ import Showcase from '../Showcase';
 import { Category, Grid, Note, Product, useApi } from '../lib';
 
 type Item = Product & { isFeatured?: boolean; isBestseller?: boolean };
+type HomeSettings = { heroImage: string; heroLink: string; slides: { image: string; link: string }[] };
 
 export default function Home() {
   const cats = useApi<Category[]>('/categories');
   const { data, error } = useApi<{ items: Item[] }>('/products');
+  const settings = useApi<HomeSettings>('/home-settings').data;
   const row = (title: string, items: Item[]) => items.length > 0 && (
     <section className="wrap !py-6"><div className="flex items-end justify-between"><h2 className="title">{title}</h2><Link to="/shop" className="mb-4 underline">View all</Link></div><Grid items={items.slice(0, 8)} /></section>
   );
@@ -20,7 +22,9 @@ export default function Home() {
             <p className="mb-6 text-neutral-300">T-shirts, shirts, hoodies and sweatshirts.</p>
             <Link to="/shop" className="btn !bg-white !text-black">Shop now</Link>
           </div>
-          <img src="/logo.jpeg" alt="" className="mx-auto w-72 rotate-3 rounded-[2rem] shadow-2xl md:w-96" />
+          <Link to={settings?.heroLink || '/shop'} className="mx-auto block aspect-square w-72 rotate-3 overflow-hidden rounded-[2rem] bg-white shadow-2xl md:w-96">
+            <img src={settings?.heroImage || '/logo.jpeg'} alt="TeesTalk" className="h-full w-full rounded-[2rem] bg-white object-contain" />
+          </Link>
         </div>
       </section>
       <section className="category-showcase">
@@ -33,7 +37,7 @@ export default function Home() {
       </section>
       {!data && <Note text={error ?? 'Loading…'} />}
       {data && row('New arrivals', data.items)}
-      <Showcase />
+      <Showcase slides={settings?.slides} />
       {data && <>{row('Featured', data.items.filter((p) => p.isFeatured))}{row('Bestsellers', data.items.filter((p) => p.isBestseller))}</>}
     </>
   );

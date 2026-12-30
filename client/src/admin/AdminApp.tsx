@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { api, inr, User } from '../lib';
 import { Cat, Full, send } from './common';
 import ProductForm from './ProductForm';
+import HomepageSettings from './HomepageSettings';
 
 type Order = { _id: string; status: string; total: number; tracking?: string; createdAt: string; address: { name: string; phone: string; line1: string; city: string; state: string; pincode: string }; items: { name: string; size: string; color: string; qty: number; price: number }[] };
 type Customer = { _id: string; name: string; email: string; phone?: string; isBlocked: boolean; orders: number; spent: number };
@@ -93,7 +94,7 @@ export default function AdminApp() {
     );
   };
 
-  const nav = [['', 'Dashboard'], ['products', 'Products'], ['products/new', 'Add product'], ['inventory', 'Inventory'], ['categories', 'Categories'], ['orders', 'Orders'], ['customers', 'Customers'], ['reports', 'Reports']];
+  const nav = [['', 'Dashboard'], ['products', 'Products'], ['products/new', 'Add product'], ['inventory', 'Inventory'], ['categories', 'Categories'], ['homepage', 'Homepage'], ['orders', 'Orders'], ['customers', 'Customers'], ['reports', 'Reports']];
   return (
     <div className="admin-shell flex min-h-screen flex-col bg-neutral-100">
       <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-white px-4 py-2 shadow-sm">
@@ -138,6 +139,7 @@ export default function AdminApp() {
           </>} />
           <Route path="products/new" element={<ProductForm key="new" cats={cats} items={items} reload={reload} />} />
           <Route path="products/:id" element={<ProductForm cats={cats} items={items} reload={reload} />} />
+          <Route path="homepage" element={<HomepageSettings />} />
           <Route path="inventory" element={<>{title('Inventory')}{search}<Table head={['Product', 'SKU', 'Size', 'Colour', 'Stock', '']} rows={stock.filter((v) => found(`${v.product.name} ${v.sku}`)).sort((a, b) => a.stock - b.stock).map((v) => [v.product.name, v.sku, v.size, v.color, <span className={v.stock <= 5 ? 'font-bold text-red-700' : ''}>{v.stock}</span>, <Link className="underline" to={`/admin/products/${v.product._id}`}>Update</Link>])} /></>} />
           <Route path="categories" element={<>
             {title('Categories')}
