@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { send, upload } from './common';
+import ShowcaseSettings from './ShowcaseSettings';
 
 type Slide = { image: string; link: string };
 type Settings = { heroImage: string; heroLink: string; slides: Slide[] };
@@ -36,7 +37,8 @@ function ImageSlot({ title, image, fallback, onChange, onReset, link, onLink }: 
   </section>;
 }
 
-export default function HomepageSettings() {
+export default function HomepageSettings({ initialSection = 'banner' }: { initialSection?: 'banner' | 'new-drop' | 'hanging' }) {
+  const [section, setSection] = useState<'banner' | 'new-drop' | 'hanging'>(initialSection);
   const [settings, setSettings] = useState<Settings>(empty);
   const [status, setStatus] = useState('Loading homepage settings…');
   const [error, setError] = useState('');
@@ -48,14 +50,22 @@ export default function HomepageSettings() {
   };
   const setSlide = (index: number, value: Partial<Slide>) => setSettings((current) => ({ ...current, slides: current.slides.map((slide, i) => i === index ? { ...slide, ...value } : slide) }));
   return <>
-    <h1 className="title">Homepage</h1>
-    <p className="mb-4 text-sm text-neutral-600">Hero: square image, 1000x1000. T-shirt: transparent PNG, 800x900, shirt only, centred.</p>
+    <h1 className="title">Homepage editor</h1>
+    <p className="mb-4 text-sm text-neutral-600">Choose a homepage section to edit. Save each section when you are done.</p>
+    <div role="tablist" aria-label="Homepage sections" className="mb-5 flex flex-wrap gap-2">
+      {([['banner', 'Banner'], ['new-drop', 'New Drop'], ['hanging', 'Hanging']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={section === id} className={`rounded-full border px-4 py-2 text-sm font-medium ${section === id ? 'border-black bg-black text-white' : 'bg-white hover:bg-beige'}`} onClick={() => setSection(id)}>{label}</button>)}
+    </div>
+    {section === 'hanging' ? <ShowcaseSettings /> : <>
+    <p className="mb-4 text-sm text-neutral-600">{section === 'banner' ? 'Hero: square image, 1000x1000.' : 'New Drop: transparent PNG, 800x900, shirt only, centred.'}</p>
     {status && <p role="status" className="mb-3 text-green-700">{status}</p>}{error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
     <div className="grid gap-4">
-      <ImageSlot title="Hero image" image={settings.heroImage} fallback="/logo.jpeg" onChange={(heroImage) => setSettings((s) => ({ ...s, heroImage }))} onReset={() => setSettings((s) => ({ ...s, heroImage: '' }))} link={settings.heroLink} onLink={(heroLink) => setSettings((s) => ({ ...s, heroLink }))} />
+      {section === 'banner' && <ImageSlot title="Hero banner image" image={settings.heroImage} fallback="/logo.jpeg" onChange={(heroImage) => setSettings((s) => ({ ...s, heroImage }))} onReset={() => setSettings((s) => ({ ...s, heroImage: '' }))} link={settings.heroLink} onLink={(heroLink) => setSettings((s) => ({ ...s, heroLink }))} />}
+      {section === 'new-drop' && <>
       <h2 className="mt-3 text-xl font-semibold">New Drop T-shirts</h2>
       {settings.slides.map((slide, index) => <ImageSlot key={index} title={`T-shirt ${index + 1}`} image={slide.image} fallback="" onChange={(image) => setSlide(index, { image })} onReset={() => setSlide(index, { image: '' })} link={slide.link} onLink={(link) => setSlide(index, { link })} />)}
+      </>}
       <div><button type="button" className="btn" onClick={save}>Save homepage</button></div>
     </div>
+    </>}
   </>;
 }

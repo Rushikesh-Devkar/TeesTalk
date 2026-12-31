@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
 import { api, Note, User } from './lib';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
@@ -9,7 +9,7 @@ import Account from './pages/Account';
 import AdminApp from './admin/AdminApp';
 import Cart from './pages/Cart';
 import Orders from './pages/Orders';
-import { About, Faq, Footer, Header } from './Layout';
+import { About, Contact, Faq, Footer, Header, PolicyPage } from './Layout';
 import Wishlist from './pages/Wishlist';
 import './index.css';
 
@@ -29,6 +29,8 @@ function Store() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/about" element={<About />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/policies/:slug" element={<PolicyRoute />} />
           <Route path="/account" element={<Account user={user} setUser={setUser} />} />
           <Route path="*" element={<Note text="Page not found." />} />
         </Routes>
@@ -36,6 +38,11 @@ function Store() {
       <Footer />
     </div>
   );
+}
+
+function PolicyRoute() {
+  const { slug } = useParams();
+  return <PolicyPage slug={slug} />;
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -97,7 +97,7 @@ export default function AdminApp() {
   };
 
   const nav = [['', 'Dashboard'], ['categories', 'Categories'], ['products', 'Products'], ['orders', 'Orders']];
-  const settingsNav = [['inventory', 'Inventory'], ['homepage', 'Homepage'], ['showcase', 'Hanging rail'], ['customers', 'Customers'], ['reports', 'Reports']];
+  const settingsNav = [['inventory', 'Inventory'], ['homepage', 'Homepage editor'], ['customers', 'Customers'], ['reports', 'Reports']];
   return (
     <div className="admin-shell flex min-h-screen flex-col bg-neutral-100">
       <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-white px-4 py-2 shadow-sm">
@@ -137,16 +137,22 @@ export default function AdminApp() {
             <h2 className="mb-2 font-semibold">Recent orders</h2>{orderTable(orders.slice(0, 8))}
           </>} />
           <Route path="products" element={<>
-            {title('Products')}{search}
-            <Table head={['Photo', 'Name', 'Price', 'Stock', 'Status', 'Actions']} rows={items.filter((p) => found(p.name)).map((p) => [
-              p.images[0] ? <img src={p.images[0]} alt="" className="h-14 w-11 rounded object-cover" /> : '—', p.name, p.minPrice ? inr(p.minPrice) : '—', p.variants.reduce((s, v) => s + v.stock, 0), p.isPublished ? 'Published' : 'Draft',
-              <span className="flex gap-3"><Link className="underline" to={`/admin/products/${p._id}`}>Edit</Link><button className="underline" onClick={() => run(() => send(`/admin/products/${p._id}`, 'PATCH', { isPublished: !p.isPublished }))}>{p.isPublished ? 'Unpublish' : 'Publish'}</button><button className="text-red-700 underline" onClick={() => { if (window.confirm(`Delete ${p.name}?`)) run(() => send(`/admin/products/${p._id}`, 'DELETE')); }}>Delete</button></span>])} />
-          </>} />
-          <Route path="products/new" element={<ProductForm key="new" cats={cats} items={items} reload={reload} />} />
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">{title('Products')}<Link className="btn" to="/admin/products/new">+ Add product</Link></div>{search}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {items.filter((p) => found(p.name)).map((p) => <article key={p._id} className="card !p-2 sm:!p-3">
+                <Link to={`/admin/products/${p._id}`} className="block overflow-hidden rounded-xl bg-neutral-100"><img src={p.images[0] || '/logo.jpeg'} alt={p.name} loading="lazy" className="aspect-[4/5] w-full object-cover" /></Link>
+                <h2 className="mt-2 line-clamp-1 text-sm font-semibold" title={p.name}>{p.name}</h2>
+                <p className="text-xs text-neutral-500">{p.minPrice ? inr(p.minPrice) : 'Price —'} · {p.variants.reduce((s, v) => s + v.stock, 0)} stock</p>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs"><span className={`rounded-full px-2 py-1 ${p.isPublished ? 'bg-green-100 text-green-800' : 'bg-neutral-100 text-neutral-600'}`}>{p.isPublished ? 'Published' : 'Draft'}</span><Link className="font-medium underline" to={`/admin/products/${p._id}`}>Edit</Link></div>
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs"><button className="underline" onClick={() => run(() => send(`/admin/products/${p._id}`, 'PATCH', { isPublished: !p.isPublished }))}>{p.isPublished ? 'Unpublish' : 'Publish'}</button><button className="text-red-700 underline" onClick={() => { if (window.confirm(`Delete ${p.name}?`)) run(() => send(`/admin/products/${p._id}`, 'DELETE')); }}>Delete</button></div>
+              </article>)}
+              {items.filter((p) => found(p.name)).length === 0 && <p className="card col-span-full">No products match your search.</p>}
+            </div>
+          </>} />`r`n          <Route path="products/new" element={<ProductForm key="new" cats={cats} items={items} reload={reload} />} />
           <Route path="products/:id" element={<ProductForm cats={cats} items={items} reload={reload} />} />
           <Route path="categories/:id" element={<CategoryPageEditor />} />
           <Route path="homepage" element={<HomepageSettings />} />
-          <Route path="showcase" element={<ShowcaseSettings />} />
+          <Route path="showcase" element={<HomepageSettings initialSection="hanging" />} />
           <Route path="inventory" element={<>{title('Inventory')}{search}<Table head={['Product', 'SKU', 'Size', 'Colour', 'Stock', '']} rows={stock.filter((v) => found(`${v.product.name} ${v.sku}`)).sort((a, b) => a.stock - b.stock).map((v) => [v.product.name, v.sku, v.size, v.color, <span className={v.stock <= 5 ? 'font-bold text-red-700' : ''}>{v.stock}</span>, <Link className="underline" to={`/admin/products/${v.product._id}`}>Update</Link>])} /></>} />
           <Route path="categories" element={<>
             {title('Categories')}
