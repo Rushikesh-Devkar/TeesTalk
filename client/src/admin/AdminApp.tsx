@@ -4,8 +4,10 @@ import { api, inr, User } from '../lib';
 import { Cat, Full, send } from './common';
 import ProductForm from './ProductForm';
 import HomepageSettings from './HomepageSettings';
+import ShowcaseSettings from './ShowcaseSettings';
+import CategoryPageEditor from './CategoryPageEditor';
 
-type Order = { _id: string; status: string; total: number; tracking?: string; createdAt: string; address: { name: string; phone: string; line1: string; city: string; state: string; pincode: string }; items: { name: string; size: string; color: string; qty: number; price: number }[] };
+type Order = { _id: string; status: string; payment?: string; total: number; tracking?: string; createdAt: string; address: { name: string; phone: string; line1: string; city: string; state: string; pincode: string }; items: { name: string; size: string; color: string; qty: number; price: number }[] };
 type Customer = { _id: string; name: string; email: string; phone?: string; isBlocked: boolean; orders: number; spent: number };
 const next: Record<string, string[]> = { Placed: ['Processing', 'Cancelled'], Processing: ['Packed', 'Cancelled'], Packed: ['Shipped', 'Cancelled'], Shipped: ['Delivered'] };
 const code = (id: string) => '#' + id.slice(-6).toUpperCase();
@@ -87,14 +89,15 @@ export default function AdminApp() {
         <div className="card mb-3 flex flex-wrap gap-2">{o.status === 'Cancelled' ? <b className="text-red-700">Cancelled</b> : steps.map((s, i) => <span key={s} className={`rounded-full px-4 py-1 text-sm ${i <= steps.indexOf(o.status) ? 'bg-black text-white' : 'bg-neutral-100'}`}>{s}</span>)}</div>
         <div className="card mb-3"><b>{o.address.name}</b> · {o.address.phone}<br />{o.address.line1}, {o.address.city}, {o.address.state} {o.address.pincode}{o.tracking && <p>Tracking: {o.tracking}</p>}</div>
         <Table head={['Item', 'Size', 'Colour', 'Qty', 'Price']} rows={o.items.map((i) => [i.name, i.size, i.color, i.qty, inr(i.price)])} />
-        <p className="my-3 text-xl font-semibold">Total {inr(o.total)} · COD</p>
+        <p className="my-3 text-xl font-semibold">Total {inr(o.total)} · {o.payment ?? 'COD'}</p>
         {o.status === 'Packed' && <input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="Courier and tracking number" className="field mb-3 max-w-sm" />}
         <div className="flex gap-3">{next[o.status]?.map((s) => <button key={s} className="btn" onClick={() => run(() => api(`/admin/orders/${o._id}`, { status: s, ...(tracking && { tracking }) }))}>Mark {s}</button>)}</div>
       </>
     );
   };
 
-  const nav = [['', 'Dashboard'], ['products', 'Products'], ['products/new', 'Add product'], ['inventory', 'Inventory'], ['categories', 'Categories'], ['homepage', 'Homepage'], ['orders', 'Orders'], ['customers', 'Customers'], ['reports', 'Reports']];
+  const nav = [['', 'Dashboard'], ['categories', 'Categories'], ['products', 'Products'], ['orders', 'Orders']];
+  const settingsNav = [['inventory', 'Inventory'], ['homepage', 'Homepage'], ['showcase', 'Hanging rail'], ['customers', 'Customers'], ['reports', 'Reports']];
   return (
     <div className="admin-shell flex min-h-screen flex-col bg-neutral-100">
       <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-white px-4 py-2 shadow-sm">
@@ -115,6 +118,8 @@ export default function AdminApp() {
       <aside className={`${menu ? 'block' : 'hidden'} bg-neutral-950 p-3 text-white md:block md:w-56 md:shrink-0`}>
         <nav className="grid gap-1 md:sticky md:top-20">
           {nav.map(([to, label]) => <NavLink key={to} to={`/admin/${to}`} end onClick={() => { setMenu(false); setQ(''); }} className={({ isActive }) => `rounded-lg px-3 py-2 transition-all duration-200 ${isActive ? 'bg-white text-black' : 'text-neutral-300 hover:translate-x-1 hover:bg-white/10'}`}>{label}</NavLink>)}
+          <p className="mt-3 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-neutral-500">Settings</p>
+          {settingsNav.map(([to, label]) => <NavLink key={to} to={`/admin/${to}`} end onClick={() => { setMenu(false); setQ(''); }} className={({ isActive }) => `rounded-lg px-3 py-2 text-sm transition-all duration-200 ${isActive ? 'bg-white text-black' : 'text-neutral-300 hover:bg-white/10'}`}>{label}</NavLink>)}
           <a href="/" target="_blank" rel="noreferrer" className="px-3 py-2 text-neutral-400">View website ↗</a>
           <button className="px-3 py-2 text-left text-red-300" onClick={() => run(async () => { await api('/auth/admin/logout', {}); setMe(null); })}>Log out</button>
         </nav>
@@ -139,12 +144,14 @@ export default function AdminApp() {
           </>} />
           <Route path="products/new" element={<ProductForm key="new" cats={cats} items={items} reload={reload} />} />
           <Route path="products/:id" element={<ProductForm cats={cats} items={items} reload={reload} />} />
+          <Route path="categories/:id" element={<CategoryPageEditor />} />
           <Route path="homepage" element={<HomepageSettings />} />
+          <Route path="showcase" element={<ShowcaseSettings />} />
           <Route path="inventory" element={<>{title('Inventory')}{search}<Table head={['Product', 'SKU', 'Size', 'Colour', 'Stock', '']} rows={stock.filter((v) => found(`${v.product.name} ${v.sku}`)).sort((a, b) => a.stock - b.stock).map((v) => [v.product.name, v.sku, v.size, v.color, <span className={v.stock <= 5 ? 'font-bold text-red-700' : ''}>{v.stock}</span>, <Link className="underline" to={`/admin/products/${v.product._id}`}>Update</Link>])} /></>} />
           <Route path="categories" element={<>
             {title('Categories')}
             <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const name = new FormData(f).get('name'); run(async () => { await api('/admin/categories', { name }); f.reset(); }); }}><input name="name" required minLength={2} placeholder="New category" className="field !w-64" /><button className="btn">Add</button></form>
-            <Table head={['Name', 'Products', 'Visibility', '']} rows={cats.map((c) => [c.name, items.filter((p) => p.category === c._id).length, <button className="underline" onClick={() => run(() => send(`/admin/categories/${c._id}`, 'PATCH', { isVisible: !c.isVisible }))}>{c.isVisible ? 'Visible (hide)' : 'Hidden (show)'}</button>, <button className="text-red-700 underline" onClick={() => { if (window.confirm(`Delete ${c.name}?`)) run(() => send(`/admin/categories/${c._id}`, 'DELETE')); }}>Delete</button>])} />
+            <Table head={['Name', 'Products', 'Visibility', 'Page', '']} rows={cats.map((c) => [c.name, items.filter((p) => p.category === c._id).length, <button className="underline" onClick={() => run(() => send(`/admin/categories/${c._id}`, 'PATCH', { isVisible: !c.isVisible }))}>{c.isVisible ? 'Visible (hide)' : 'Hidden (show)'}</button>, <Link className="underline" to={`/admin/categories/${c._id}`}>Edit page</Link>, <button className="text-red-700 underline" onClick={() => { if (window.confirm(`Delete ${c.name}?`)) run(() => send(`/admin/categories/${c._id}`, 'DELETE')); }}>Delete</button>])} />
           </>} />
           <Route path="orders" element={<>{title('Orders')}<div className="flex flex-wrap gap-2">{search}<select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="field mb-3 !w-48"><option value="">All statuses</option>{['Placed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}</select></div>{orderTable(shown)}</>} />
           <Route path="orders/:id" element={<OrderDetail />} />

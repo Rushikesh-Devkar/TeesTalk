@@ -1,8 +1,11 @@
 import { useSearchParams } from 'react-router-dom';
 import { Category, Grid, Note, Product, useApi } from '../lib';
+import CategoryPage from './CategoryPage';
 
 export default function Shop() {
   const [params, setParams] = useSearchParams();
+  const categorySlug = params.get('category');
+  if (categorySlug) return <CategoryPage key={categorySlug} slug={categorySlug} />;
   const cats = useApi<Category[]>('/categories');
   const query = new URLSearchParams(params);
   for (const k of ['min', 'max']) { const v = query.get(k); if (v) query.set(k, String(Number(v) * 100)); }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Showcase from '../Showcase';
+import HangingCollection from '../HangingCollection';
 import { Category, Grid, Note, Product, useApi } from '../lib';
 
 type Item = Product & { isFeatured?: boolean; isBestseller?: boolean };
@@ -38,7 +39,8 @@ export default function Home() {
       {!data && <Note text={error ?? 'Loading…'} />}
       {data && row('New arrivals', data.items)}
       <Showcase slides={settings?.slides} />
-      {data && <>{row('Featured', data.items.filter((p) => p.isFeatured))}{row('Bestsellers', data.items.filter((p) => p.isBestseller))}</>}
+      <HangingCollection />
+      {data && row('Bestsellers', data.items.filter((p) => p.isBestseller))}
     </>
   );
 }

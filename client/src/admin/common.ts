@@ -1,9 +1,9 @@
 import { Category, Product, Variant } from '../lib';
 export type Cat = Category & { isVisible: boolean };
-export type Full = Product & { category: string; care?: string; isPublished: boolean; isFeatured?: boolean; isBestseller?: boolean; variants: (Variant & { sku: string })[] };
+export type Full = Product & { category: string; care?: string; isPublished: boolean; isFeatured?: boolean; isBestseller?: boolean; hangerImage?: string; modelImage?: string; showOnRail?: boolean; railOrder?: number; variants: (Variant & { sku: string })[] };
 export type Row = { _id?: string; size: string; color: string; sku: string; price: string; salePrice: string; stock: string };
 export const row = (): Row => ({ size: 'M', color: '', sku: '', price: '', salePrice: '', stock: '' });
-export const empty = { name: '', category: '', description: '', material: '', care: '', fit: '', isPublished: false, isFeatured: false, isBestseller: false, images: [] as string[] };
+export const empty = { name: '', category: '', description: '', material: '', care: '', fit: '', isPublished: false, isFeatured: false, isBestseller: false, hangerImage: '', modelImage: '', showOnRail: true, railOrder: 0, images: [] as string[] };
 
 export async function send<T = unknown>(path: string, method: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api/v1${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });

@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { Router } from 'express';
 import { z } from 'zod';
-import { Category, Product, ProductVariant } from '../models';
+import { Category, NewsletterSubscriber, Product, ProductVariant } from '../models';
 import { AppError } from '../middleware/error';
 import { requireAuth } from '../middleware/auth';
 import { handle, slugify } from '../utils/http';
@@ -12,10 +12,17 @@ admin.use(requireAuth('admin'));
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const category = z.object({ name: z.string().trim().min(2), image: z.string().url().optional(), isVisible: z.boolean().optional() });
+const safeImage = z.string().refine((value) => value === '' || (z.string().url().safeParse(value).success && /^https:\/\//i.test(value)), 'Images must be HTTPS URLs');
+const categoryPage = z.object({
+  announcement: z.string().trim().max(180), intro: z.string().trim().max(240), buttonLabel: z.string().trim().min(1).max(40),
+  accent: z.string().regex(/^#[\da-f]{6}$/i),
+  details: z.array(z.object({ title: z.string().trim().min(1).max(50), text: z.string().trim().min(1).max(180) })).length(3),
+});
 const product = z.object({
   name: z.string().trim().min(2), category: objectId, description: z.string().min(10),
   material: z.string().optional(), care: z.string().max(500).optional(), fit: z.enum(['regular', 'oversized']).optional(),
   images: z.array(z.string().url()).max(8).optional(),
+  hangerImage: safeImage.optional(), modelImage: safeImage.optional(), showOnRail: z.boolean().optional(), railOrder: z.number().int().min(0).optional(),
   isFeatured: z.boolean().optional(), isBestseller: z.boolean().optional(), isPublished: z.boolean().optional(),
 });
 const variant = z.object({
@@ -30,6 +37,26 @@ async function syncPrice(productId: string) {
 }
 
 catalog.get('/categories', handle(async (_req, res) => res.json(await Category.find({ isVisible: true }))));
+
+catalog.get('/categories/:slug/page', handle(async (req, res) => {
+  const categoryDoc = await Category.findOne({ slug: req.params.slug, isVisible: true }).lean();
+  if (!categoryDoc) throw new AppError(404, 'Category not found');
+  const products = await Product.find({ category: categoryDoc._id, isPublished: true }).sort({ railOrder: 1, createdAt: -1 }).lean();
+  const variants = await ProductVariant.find({ product: { $in: products.map((item) => item._id) } }).lean();
+  const byProduct = new Map<string, typeof variants>();
+  variants.forEach((variant) => {
+    const key = String(variant.product);
+    byProduct.set(key, [...(byProduct.get(key) ?? []), variant]);
+  });
+  res.set('Cache-Control', 'no-store');
+  res.json({ category: categoryDoc, products: products.map((item) => ({ ...item, variants: byProduct.get(String(item._id)) ?? [] })) });
+}));
+
+catalog.post('/newsletter', handle(async (req, res) => {
+  const { email } = z.object({ email: z.string().trim().email().toLowerCase() }).parse(req.body);
+  await NewsletterSubscriber.updateOne({ email }, { $setOnInsert: { email } }, { upsert: true });
+  res.status(201).json({ ok: true });
+}));
 
 catalog.get('/products', handle(async (req, res) => {
   const q = z.object({
@@ -64,12 +91,23 @@ catalog.get('/products/:slug', handle(async (req, res) => {
 }));
 
 admin.get('/categories', handle(async (_req, res) => res.json(await Category.find())));
+admin.get('/categories/:id/page', handle(async (req, res) => {
+  const doc = await Category.findById(objectId.parse(req.params.id)).lean();
+  if (!doc) throw new AppError(404, 'Category not found');
+  res.json(doc.page ?? {});
+}));
+admin.put('/categories/:id/page', handle(async (req, res) => {
+  const doc = await Category.findByIdAndUpdate(objectId.parse(req.params.id), { page: categoryPage.parse(req.body) }, { new: true, runValidators: true });
+  if (!doc) throw new AppError(404, 'Category not found');
+  res.json(doc.page);
+}));
 admin.post('/categories', handle(async (req, res) => {
   const data = category.parse(req.body);
   res.status(201).json(await Category.create({ ...data, slug: slugify(data.name) }));
 }));
 admin.patch('/categories/:id', handle(async (req, res) => {
-  const doc = await Category.findByIdAndUpdate(objectId.parse(req.params.id), category.partial().parse(req.body), { new: true });
+  const data = category.partial().parse(req.body);
+  const doc = await Category.findByIdAndUpdate(objectId.parse(req.params.id), { ...data, ...(data.name && { slug: slugify(data.name) }) }, { new: true });
   if (!doc) throw new AppError(404, 'Category not found');
   res.json(doc);
 }));

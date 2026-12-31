@@ -70,7 +70,7 @@ export const About = () => (
 );
 export const Faq = () => (
   <section className="wrap"><h1 className="title">FAQ</h1>
-    {[['How can I pay?', 'Cash on Delivery.'], ['Where do you deliver?', 'Addresses in India.'], ['How do I track my order?', 'Log in and open Orders to see its status.'], ['Do I need an account?', 'Yes, to use the cart, wishlist and orders.']].map(([q, a]) => (
+    {[['How can I pay?', 'Cashfree online payments are available. Cash on Delivery is available only within 20 km of our dispatch point.'], ['Where do you deliver?', 'We currently deliver only within Maharashtra.'], ['How do I track my order?', 'Log in and open Orders to see its status.'], ['Do I need an account?', 'Yes, to use the cart, wishlist and orders.']].map(([q, a]) => (
       <details key={q} className="card mb-3"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-neutral-600">{a}</p></details>
     ))}
   </section>
