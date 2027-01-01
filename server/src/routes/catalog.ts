@@ -14,6 +14,7 @@ const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const category = z.object({ name: z.string().trim().min(2), image: z.string().url().optional(), isVisible: z.boolean().optional() });
 const safeImage = z.string().refine((value) => value === '' || (z.string().url().safeParse(value).success && /^https:\/\//i.test(value)), 'Images must be HTTPS URLs');
 const categoryPage = z.object({
+  heroImage: safeImage,
   announcement: z.string().trim().max(180), intro: z.string().trim().max(240), buttonLabel: z.string().trim().min(1).max(40),
   accent: z.string().regex(/^#[\da-f]{6}$/i),
   details: z.array(z.object({ title: z.string().trim().min(1).max(50), text: z.string().trim().min(1).max(180) })).length(3),

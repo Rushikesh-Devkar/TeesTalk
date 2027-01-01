@@ -20,6 +20,7 @@ export const Category = model('Category', new Schema({
     announcement: { type: String, default: 'Free shipping on orders over ₹999 · Made for your everyday' },
     intro: { type: String, default: 'Made to move with you. Meet the pieces you’ll reach for every day.' },
     buttonLabel: { type: String, default: 'Shop the drop' },
+    heroImage: { type: String, default: '' },
     accent: { type: String, default: '#c8b49a' },
     details: { type: [{ title: String, text: String }], default: () => [
       { title: 'Thoughtful fabric', text: 'Soft, breathable fabric made for everyday wear.' },
@@ -50,6 +51,7 @@ const homeSlide = new Schema({ image: { type: String, default: '' }, link: { typ
 export const HomeSettings = model('HomeSettings', new Schema({
   key: { type: String, default: 'homepage', unique: true, immutable: true },
   heroImage: { type: String, default: '' }, heroLink: { type: String, default: '' },
+  offerEnabled: { type: Boolean, default: true }, offerText: { type: String, default: 'Free shipping on orders over ₹999 · Made for your everyday' },
   slides: { type: [homeSlide], default: () => Array.from({ length: 4 }, () => ({ image: '', link: '' })) },
 }, opts));
 

@@ -8,7 +8,7 @@ type CategoryProduct = Product & {
   material?: string; care?: string; variants: (Variant & { sku?: string })[];
 };
 type PageData = {
-  category: { _id: string; name: string; slug: string; page?: { announcement?: string; intro?: string; buttonLabel?: string; accent?: string; details?: { title: string; text: string }[] } };
+  category: { _id: string; name: string; slug: string; page?: { announcement?: string; heroImage?: string; intro?: string; buttonLabel?: string; accent?: string; details?: { title: string; text: string }[] } };
   products: CategoryProduct[];
 };
 type CartItem = { variant: string; name: string; image?: string; size: string; color: string; price: number; qty: number; stock: number };
@@ -82,6 +82,7 @@ function CartDrawer({ open, close }: { open: boolean; close: () => void }) {
 
 export default function CategoryPage({ slug }: { slug: string }) {
   const { data, error } = useApi<PageData>(`/categories/${encodeURIComponent(slug)}/page`);
+  const offer = useApi<{ offerEnabled: boolean; offerText: string }>('/home-settings').data;
   const [active, setActive] = useState<CategoryProduct>();
   const [frontIds, setFrontIds] = useState<string[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -119,8 +120,8 @@ export default function CategoryPage({ slug }: { slug: string }) {
   const settings = data.category.page ?? {};
   const accent = settings.accent || '#c8b49a';
   return <div className="tt-category-page" style={{ ['--tt-accent' as string]: accent }}>
-    <div className="tt-announcement"><div>{Array.from({ length: 4 }, (_, index) => <span key={index}>{settings.announcement || 'Free shipping on orders over ₹999 · Made for your everyday'} <b>✦</b></span>)}</div></div>
-    <section className="tt-category-hero"><p className="tt-eyebrow">THE TEESTALK EDIT · {data.products.length} PIECES</p><h1>{data.category.name}</h1><p>{settings.intro || 'Made to move with you. Meet the pieces you’ll reach for every day.'}</p><a href="#line-up" className="tt-hero-cta">{settings.buttonLabel || 'Shop the drop'} <span>↓</span></a><span className="tt-hero-stamp" aria-hidden="true">MADE<br/>FOR<br/>YOUR<br/>EVERYDAY</span></section>
+    {offer?.offerEnabled !== false && <div className="tt-announcement"><div>{Array.from({ length: 4 }, (_, index) => <span key={index}>{offer?.offerText || settings.announcement || 'Free shipping on orders over ₹999 · Made for your everyday'} <b>✦</b></span>)}</div></div>}
+    <section className="tt-category-hero">{settings.heroImage && <img className="tt-category-hero-artwork" src={settings.heroImage} alt=""/>}<p className="tt-eyebrow">THE TEESTALK EDIT · {data.products.length} PIECES</p><h1>{data.category.name}</h1><p>{settings.intro || 'Made to move with you. Meet the pieces you’ll reach for every day.'}</p><a href="#line-up" className="tt-hero-cta">{settings.buttonLabel || 'Shop the drop'} <span>↓</span></a><span className="tt-hero-stamp" aria-hidden="true">MADE<br/>FOR<br/>YOUR<br/>EVERYDAY</span></section>
     <section className="tt-rail-section"><div className="tt-section-heading"><div><p className="tt-eyebrow">HANGING IN THE SPOTLIGHT</p><h2>The rail</h2></div><span>Swipe to explore ↔</span></div>
       {rail.length ? <div className="tt-rail-scroll" aria-label={`${data.category.name} hanger rail`}>{rail.map((product) => { const isFront = frontIds.includes(product._id); return <button type="button" className={`tt-rail-card${isFront ? ' is-front' : ''}`} key={product._id} onClick={() => { if (!isFront) setFrontIds((ids) => [...ids, product._id]); else setActive(product); }}><span className="tt-rail-hook"/><span className="tt-rail-product"><span className="tt-garment-turn"><img className="tt-garment-front" src={product.hangerImage || product.images[0] || ''} alt="" loading="lazy"/><img className="tt-garment-back" src={product.images[1] || product.hangerImage || product.images[0] || ''} alt="" loading="lazy"/></span></span><span className="tt-rail-name">{product.name}</span><span className="tt-rail-price">From {inr(product.minPrice)}</span></button>; })}</div> : <p className="tt-empty-state">Nothing on the rail just yet. Check back when the next pieces arrive.</p>}
     </section>
